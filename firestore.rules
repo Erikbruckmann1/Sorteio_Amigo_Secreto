@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Quem já sorteou e quem já foi tirado (sem dizer quem tirou quem): todos leem.
+    match /sorteio/estado {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    // Quem tirou quem: ninguém lê pela página. Só dá para criar uma vez por nome.
+    // O organizador consulta pelo console do Firebase.
+    match /pares/{nome} {
+      allow read: if false;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow update, delete: if false;
+    }
+  }
+}
